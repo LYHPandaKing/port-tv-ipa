@@ -27,11 +27,57 @@ import 'package:kazumi/navigation.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Never leave a black screen: surface startup/build errors on screen,
+  // which is the only diagnostics channel on a sideloaded Apple TV.
+  ErrorWidget.builder = (details) => Material(
+        color: const Color(0xFF1A0000),
+        child: Padding(
+          padding: const EdgeInsets.all(48),
+          child: SingleChildScrollView(
+            child: Text(
+              'Kazumi 啟動錯誤\n\n${details.exception}\n\n${details.stack}',
+              style: const TextStyle(color: Colors.white, fontSize: 20),
+            ),
+          ),
+        ),
+      );
+  try {
+    await _start();
+  } catch (e, stack) {
+    debugPrint('Startup failed: $e\n$stack');
+    runApp(MaterialApp(
+      home: Scaffold(
+        backgroundColor: const Color(0xFF1A0000),
+        body: Padding(
+          padding: const EdgeInsets.all(48),
+          child: SingleChildScrollView(
+            child: Text(
+              'Kazumi 啟動錯誤\n\n$e\n\n$stack',
+              style: const TextStyle(color: Colors.white, fontSize: 20),
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+}
+
+Future<void> _start() async {
   registerMsixPathProvider();
-  AppDeepLinks().start();
+  try {
+    AppDeepLinks().start();
+  } catch (e) {
+    debugPrint('Deep links unavailable: $e');
+  }
   registerEchHttpLicenses();
-  MediaKit.ensureInitialized();
-  if (Platform.isAndroid || Platform.isIOS) {
+  try {
+    MediaKit.ensureInitialized();
+  } catch (e) {
+    // libmpv may be unavailable on tvOS; the UI and external-player
+    // handoff must still work.
+    debugPrint('MediaKit unavailable: $e');
+  }
+  if (Platform.isAndroid || (Platform.isIOS && !isTvOS)) {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       systemNavigationBarColor: Colors.transparent,
