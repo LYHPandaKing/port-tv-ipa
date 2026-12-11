@@ -11,28 +11,43 @@ class RulesRepoClient {
   static final RulesRepoClient instance = RulesRepoClient._();
 
   Future<String> getText(String url, {CancelToken? cancelToken}) async {
-    final mirror = url.startsWith(ApiEndpoints.pluginShop)
+    final preferred = url.startsWith(ApiEndpoints.pluginShop)
         ? RulesMirror.current
         : RulesMirror.direct;
-    try {
-      final response = await DioFactory.rulesRepoDio.get<String>(
-        switch (mirror) {
-          RulesMirror.direct => url,
-          RulesMirror.ghProxy => ApiEndpoints.ghProxyMirror + url,
-          RulesMirror.ghfast => ApiEndpoints.ghfastMirror + url,
-          RulesMirror.gitcode =>
-            ApiEndpoints.gitcodeMirror +
-                url.substring(ApiEndpoints.pluginShop.length),
-        },
-        options: Options(
-          responseType: ResponseType.plain,
-          extra: mirror == RulesMirror.ghProxy ? echExtra : null,
-        ),
-        cancelToken: cancelToken,
-      );
-      return response.data ?? '';
-    } on DioException catch (e) {
-      throw await NetworkErrorMapper.mapException(e);
+    // A dead mirror must not make the whole rules repository
+    // unreachable: try the preferred route, then the others.
+    final mirrors = <RulesMirror>[
+      preferred,
+      RulesMirror.direct,
+      RulesMirror.ghfast,
+      RulesMirror.ghProxy,
+      RulesMirror.gitcode,
+    ].toSet().toList();
+    DioException? lastError;
+    for (final mirror in mirrors) {
+      try {
+        final response = await DioFactory.rulesRepoDio.get<String>(
+          switch (mirror) {
+            RulesMirror.direct => url,
+            RulesMirror.ghProxy => ApiEndpoints.ghProxyMirror + url,
+            RulesMirror.ghfast => ApiEndpoints.ghfastMirror + url,
+            RulesMirror.gitcode => url.startsWith(ApiEndpoints.pluginShop)
+                ? ApiEndpoints.gitcodeMirror +
+                    url.substring(ApiEndpoints.pluginShop.length)
+                : url,
+          },
+          options: Options(
+            responseType: ResponseType.plain,
+            extra: mirror == RulesMirror.ghProxy ? echExtra : null,
+          ),
+          cancelToken: cancelToken,
+        );
+        return response.data ?? '';
+      } on DioException catch (e) {
+        lastError = e;
+        if (CancelToken.isCancel(e)) break;
+      }
     }
+    throw await NetworkErrorMapper.mapException(lastError!);
   }
 }

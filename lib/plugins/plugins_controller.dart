@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
+import 'package:kazumi/utils/device.dart';
 import 'package:mobx/mobx.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:kazumi/plugins/plugins.dart';
@@ -114,6 +116,39 @@ abstract class _PluginsController with Store {
       KazumiLogger().i('Plugin: Current Plugin number: ${pluginList.length}');
     } else {
       await _migrateLegacyPlugins(legacyDirectory);
+    }
+    if (pluginList.isEmpty && isTvOS) {
+      await _seedBundledRules();
+    }
+  }
+
+  /// Apple TV first run: the rules repository may be unreachable
+  /// (mirror/proxy issues), so ship the KazumiRules set in the app
+  /// and install it when no rule exists yet. Online updates still
+  /// work through the normal catalog afterwards.
+  Future<void> _seedBundledRules() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final ruleAssets = manifest
+          .listAssets()
+          .where((a) => a.startsWith('assets/rules/') && a.endsWith('.json'))
+          .toList()
+        ..sort();
+      for (final asset in ruleAssets) {
+        try {
+          final text = await rootBundle.loadString(asset);
+          pluginList.add(Plugin.fromJson(jsonDecode(text)));
+        } catch (e) {
+          KazumiLogger().w('Plugin: bundled rule $asset failed: $e');
+        }
+      }
+      if (pluginList.isNotEmpty) {
+        await _savePlugins();
+        KazumiLogger()
+            .i('Plugin: seeded ${pluginList.length} bundled rules');
+      }
+    } catch (e) {
+      KazumiLogger().w('Plugin: bundled rules seed failed: $e');
     }
   }
 

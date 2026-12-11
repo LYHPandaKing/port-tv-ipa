@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:dynamic_color/dynamic_color.dart';
@@ -145,6 +146,9 @@ class _AppWidgetState extends State<AppWidget>
   }) {
     return ThemeData(
       useMaterial3: true,
+      // Siri Remote focus must be obvious from across the room.
+      focusColor: isTvOS ? const Color(0x664CAF50) : null,
+      highlightColor: isTvOS ? const Color(0x334CAF50) : null,
       fontFamily: fontFamily,
       brightness: brightness,
       colorSchemeSeed: color,
@@ -295,6 +299,36 @@ class _AppWidgetState extends State<AppWidget>
           themeMode: themeProvider.themeMode,
           scaffoldMessengerKey: rootScaffoldMessengerKey,
           routerConfig: ModularApp.routerConfigOf(context),
+          builder: (context, child) {
+            if (!isTvOS || child == null) return child ?? const SizedBox();
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              // 10-foot UI: the phone-sized layout is too small on a TV.
+              data: media.copyWith(
+                textScaler: const TextScaler.linear(1.45),
+              ),
+              child: Shortcuts(
+                shortcuts: const {
+                  SingleActivator(LogicalKeyboardKey.arrowUp):
+                      DirectionalFocusIntent(TraversalDirection.up),
+                  SingleActivator(LogicalKeyboardKey.arrowDown):
+                      DirectionalFocusIntent(TraversalDirection.down),
+                  SingleActivator(LogicalKeyboardKey.arrowLeft):
+                      DirectionalFocusIntent(TraversalDirection.left),
+                  SingleActivator(LogicalKeyboardKey.arrowRight):
+                      DirectionalFocusIntent(TraversalDirection.right),
+                  SingleActivator(LogicalKeyboardKey.enter):
+                      ActivateIntent(),
+                  SingleActivator(LogicalKeyboardKey.select):
+                      ActivateIntent(),
+                },
+                child: FocusTraversalGroup(
+                  policy: ReadingOrderTraversalPolicy(),
+                  child: child,
+                ),
+              ),
+            );
+          },
         );
       },
     );
