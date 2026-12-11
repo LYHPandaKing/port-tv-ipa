@@ -1,0 +1,15 @@
+Kazumi tvOS 正式移植 — 編譯說明
+
+呢個 zip 係改好嘅完整源碼（Apple TV 獨立運作，唔需要其他裝置）：
+- runtime 載入 tvOS 私有 WebKit 做影片嗅探（參考 Orbrisa 做法），HTTP 解析做 fallback
+- 解析出 m3u8/mp4 後可選跳去 Infuse / VLC / VidHub 外部播放
+
+編譯方法（GitHub Actions，唔使 Mac）：
+1. 喺 GitHub 開一個新 repo（private 都得）。
+2. 解壓呢個 zip，將入面所有檔案 push 上去個 repo（包括隱藏嘅 .github 資料夾）。
+3. 去 repo 嘅 Actions 分頁，揀「tvOS build」，撳 Run workflow。
+4. 等佢跑完，喺該次 run 嘅 Artifacts 下載 tvos_outputs，入面有 Kazumi_tvos_no_sign.ipa。
+5. 用支援 tvOS 嘅 sideload 工具重新簽名，再裝落 Apple TV 4K。
+
+如果編譯失敗，將 Actions 入面紅色嗰步嘅 log 抄返畀我，我會跟進修正。
+注意：用咗私有 WebKit API，只適合自己 sideload，唔可以上 App Store。

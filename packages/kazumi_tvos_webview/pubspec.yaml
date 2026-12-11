@@ -1,0 +1,21 @@
+name: kazumi_tvos_webview
+description: >-
+  tvOS-only video-source sniffer that loads the system's private WebKit
+  at runtime (tvOS has no public WebKit) and reports m3u8/mp4 URLs
+  found by injected page scripts. Sideload-only; not for the App Store.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.10.0 <4.0.0"
+  flutter: ">=3.50.2"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      tvos:
+        pluginClass: KazumiTvosWebviewPlugin
