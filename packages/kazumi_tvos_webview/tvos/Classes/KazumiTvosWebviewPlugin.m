@@ -199,6 +199,7 @@ static NSString *const kKazumiIframeScript =
   self.timeoutTimer = nil;
   if (self.webView != nil) {
     KazumiSend(self.webView, @"stopLoading");
+    KazumiSend(self.webView, @"removeFromSuperview");
     id controller =
         KazumiSend(KazumiSend(self.webView, @"configuration"),
                    @"userContentController");
@@ -324,6 +325,26 @@ static NSString *const kKazumiIframeScript =
     return;
   }
   self.webView = webView;
+  // Attach to the key window (invisible): a WKWebView outside the
+  // view hierarchy may not load, and can crash on tvOS.
+  UIView *hostView = nil;
+  for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+    if ([scene isKindOfClass:[UIWindowScene class]]) {
+      for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+        if (window.isKeyWindow) hostView = window;
+      }
+      if (hostView == nil) {
+        hostView = ((UIWindowScene *)scene).windows.firstObject;
+      }
+    }
+  }
+  if (hostView != nil) {
+    UIView *webViewView = (UIView *)webView;
+    webViewView.frame = hostView.bounds;
+    webViewView.alpha = 0.01;
+    webViewView.userInteractionEnabled = NO;
+    [hostView addSubview:webViewView];
+  }
   if ([userAgent isKindOfClass:[NSString class]] && userAgent.length > 0) {
     KazumiSendObject(webView, @"setCustomUserAgent:", userAgent);
   }

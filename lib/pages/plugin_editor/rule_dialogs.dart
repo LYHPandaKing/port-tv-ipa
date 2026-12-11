@@ -8,6 +8,7 @@ import 'package:kazumi/pages/plugin_editor/rule_management_widgets.dart';
 import 'package:kazumi/plugins/plugins.dart';
 import 'package:kazumi/plugins/plugins_controller.dart';
 import 'package:kazumi/request/config/api_endpoints.dart';
+import 'package:kazumi/request/clients/rules_repo_client.dart';
 import 'package:kazumi/services/plugin/plugin_import_parser.dart';
 import 'package:kazumi/utils/encoding.dart';
 
@@ -35,8 +36,8 @@ Future<RuleAddSource?> showRuleAddDialog(BuildContext context) =>
                 (
                   RuleAddSource.clipboard,
                   Icons.content_paste_rounded,
-                  '从剪贴板导入',
-                  '粘贴规则链接或 JSON'
+                  '从 URL / 剪贴板导入',
+                  '输入规则 JSON 网址或粘贴链接'
                 ),
                 (
                   RuleAddSource.file,
@@ -199,7 +200,28 @@ class _RuleImportDialogState extends State<_RuleImportDialog> {
 
   Future<void> _import() async {
     if (_saving) return;
-    final result = PluginImportParser.parse(_text.text);
+    var text = _text.text.trim();
+    // Manual URL update: paste a rule JSON URL (e.g. a raw GitHub
+    // link) and it is fetched, then imported like pasted JSON.
+    if (text.startsWith('http://') || text.startsWith('https://')) {
+      setState(() {
+        _saving = true;
+        _error = null;
+      });
+      try {
+        text = await RulesRepoClient.instance.getText(text);
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _saving = false;
+            _error = '无法下载该 URL 的规则：$e';
+          });
+        }
+        return;
+      }
+      if (mounted) setState(() => _saving = false);
+    }
+    final result = PluginImportParser.parse(text);
     if (result.plugins.isEmpty) {
       setState(() => _error = result.failures.isEmpty
           ? '没有识别到规则，请粘贴规则链接或 JSON。'
@@ -237,7 +259,7 @@ class _RuleImportDialogState extends State<_RuleImportDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('支持多条 kazumi:// 链接、单条 JSON 或 JSON 数组。同名规则会被替换。'),
+              const Text('支持规则 JSON 的 URL（手动更新）、多条 kazumi:// 链接、单条 JSON 或 JSON 数组。同名规则会被替换。'),
               const SizedBox(height: 20),
               TextField(
                 controller: _text,

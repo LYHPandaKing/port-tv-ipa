@@ -21,6 +21,7 @@ import 'package:kazumi/plugins/plugins.dart';
 import 'package:kazumi/plugins/plugins_controller.dart';
 import 'package:kazumi/services/logging/logger.dart';
 import 'package:kazumi/services/plugin/plugin_import_parser.dart';
+import 'package:kazumi/services/storage/storage.dart';
 
 class PluginViewPage extends StatefulWidget {
   const PluginViewPage({super.key, required this.controller});
@@ -313,6 +314,18 @@ class _PluginViewPageState extends State<PluginViewPage> {
                                     ? const LoadingIndicator(size: 20)
                                     : const Icon(Icons.sync_rounded, size: 20),
                                 label: Text(_updating ? '正在更新' : '更新全部')),
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              const Text('启动时自动更新规则'),
+                              Switch(
+                                value: GStorage.getSetting(
+                                    SettingsKeys.autoUpdateRules),
+                                onChanged: (value) async {
+                                  await GStorage.putSetting(
+                                      SettingsKeys.autoUpdateRules, value);
+                                  if (mounted) setState(() {});
+                                },
+                              ),
+                            ]),
                             if (_selecting)
                               TextButton(
                                   onPressed: () => setState(() {

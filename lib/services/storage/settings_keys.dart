@@ -292,6 +292,11 @@ class SettingsKeys {
     '',
     group: SettingGroup.proxy,
   );
+  static const autoUpdateRules = SettingKey<bool>(
+    'autoUpdateRules',
+    false,
+    group: SettingGroup.proxy,
+  );
   static const enableSystemProxy = SettingKey<bool>(
     _SettingBoxKey.enableSystemProxy,
     false,
@@ -631,6 +636,7 @@ class SettingsKeys {
     imageAcceleration,
     bangumiAcceleration,
     rulesMirror,
+    autoUpdateRules,
     enableSystemProxy,
     defaultStartupPage,
     webDavEnable,

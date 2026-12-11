@@ -120,6 +120,15 @@ abstract class _PluginsController with Store {
     if (pluginList.isEmpty && isTvOS) {
       await _seedBundledRules();
     }
+    if (GStorage.getSetting(SettingsKeys.autoUpdateRules)) {
+      // Fire and forget: startup must not wait on the rules repo.
+      tryUpdateAllPlugin().then((result) {
+        KazumiLogger().i(
+            'Plugin: auto-update finished, updated ${result.updated}');
+      }).catchError((Object e) {
+        KazumiLogger().w('Plugin: auto-update failed: $e');
+      });
+    }
   }
 
   /// Apple TV first run: the rules repository may be unreachable

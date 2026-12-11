@@ -41,30 +41,33 @@ class VideoWebviewTvosImpl extends VideoWebviewController<Object> {
     videoLoadingEventController.add(true);
     logEventController.add('tvOS resolver: resolving $url');
 
-    if (await _resolveWithNativeWebView(url, useLegacyParser)) return;
-    if (_disposed) return;
-
-    logEventController.add(
-      'tvOS resolver: native WebKit sniffing unavailable or found '
-      'nothing, falling back to HTTP resolution',
-    );
+    // HTTP first: it is fast and cannot crash the process. The
+    // runtime-loaded private WebKit is the fallback for pages that
+    // only reveal the stream to a real browser engine.
     final resolved = await _resolver!.resolve(
       url,
       useLegacyParser: useLegacyParser,
     );
     if (_disposed) return;
-    videoLoadingEventController.add(false);
     if (resolved != null) {
       isIframeLoaded = true;
       isVideoSourceLoaded = true;
+      videoLoadingEventController.add(false);
       logEventController.add('Loading video source: $resolved');
       notifyVideoSourceResolved(resolved);
-    } else {
-      logEventController.add(
-        'tvOS resolver: could not resolve a media URL from this page. '
-        'The site may need JavaScript execution or an anti-bot check.',
-      );
+      return;
     }
+
+    logEventController.add(
+      'tvOS resolver: HTTP found nothing, trying native WebKit sniffing',
+    );
+    if (await _resolveWithNativeWebView(url, useLegacyParser)) return;
+    if (_disposed) return;
+    videoLoadingEventController.add(false);
+    logEventController.add(
+      'tvOS resolver: could not resolve a media URL from this page. '
+      'The site may need JavaScript execution or an anti-bot check.',
+    );
   }
 
   Future<bool> _resolveWithNativeWebView(
