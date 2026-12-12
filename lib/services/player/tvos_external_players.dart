@@ -119,13 +119,10 @@ Future<List<TvosExternalPlayer>> installedTvosExternalPlayers() async {
 /// without showing anything.
 Future<bool> offerTvosExternalPlayback(String mediaUrl, {String? title}) async {
   if (!mediaUrl.startsWith('http')) return false;
-  final picker = tvPreferPlayerPicker;
   tvPreferPlayerPicker = false;
-  if (!picker) {
-    // Single press: play straight away in the native AVPlayer
-    // (media_kit/libmpv has no tvOS build, so it can never play).
-    return KazumiTvosWebView.playNative(mediaUrl, title: title);
-  }
+  // Siri Remote long-press does not reach InkWell reliably, so the
+  // picker always shows; internal AVPlayer is the autofocus default
+  // and one press plays.
   final installed = await installedTvosExternalPlayers();
 
   final choice = await KazumiDialog.show<String>(

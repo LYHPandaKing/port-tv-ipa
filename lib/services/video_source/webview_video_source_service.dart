@@ -26,7 +26,7 @@ class WebViewVideoSourceService implements IVideoSourceService {
     String episodeUrl, {
     required bool useLegacyParser,
     int offset = 0,
-    Duration timeout = const Duration(seconds: 15),
+    Duration timeout = const Duration(seconds: 60),
   }) async {
     final resolveTail = _resolveTail;
     if (resolveTail == null) {

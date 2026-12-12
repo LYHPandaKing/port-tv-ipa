@@ -327,10 +327,17 @@ class _AppWidgetState extends State<AppWidget>
                       ActivateIntent(),
                 },
                 child: FocusTraversalGroup(
-                  child: Transform.scale(
-                    scale: scale,
+                  child: Align(
                     alignment: Alignment.topLeft,
-                    child: child,
+                    child: SizedBox(
+                      width: media.size.width / scale,
+                      height: media.size.height / scale,
+                      child: Transform.scale(
+                        scale: scale,
+                        alignment: Alignment.topLeft,
+                        child: child,
+                      ),
+                    ),
                   ),
                 ),
               ),
