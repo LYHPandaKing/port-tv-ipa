@@ -41,6 +41,18 @@ class KazumiTvosWebView {
     }
   }
 
+  static Future<bool> playNative(String url, {String? title}) async {
+    try {
+      final ok = await _channel.invokeMethod<bool>(
+          'playNative', {'url': url, 'title': title});
+      return ok ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   static Future<bool> openUrl(String url) async {
     try {
       return await _channel.invokeMethod<bool>('openUrl', {'url': url}) ??

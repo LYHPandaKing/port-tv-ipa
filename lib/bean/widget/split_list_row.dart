@@ -28,6 +28,7 @@ class SplitListRow extends StatefulWidget {
     this.selected = false,
     this.color,
     this.onTap,
+    this.onLongPress,
     this.autofocus = false,
   });
 
@@ -37,6 +38,7 @@ class SplitListRow extends StatefulWidget {
   final bool selected;
   final Color? color;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final bool autofocus;
 
   /// Pass to a child InkWell so its interactions shape the row.
@@ -108,6 +110,7 @@ class _SplitListRowState extends State<SplitListRow> {
           : InkWell(
               autofocus: widget.autofocus,
               onTap: widget.onTap,
+              onLongPress: widget.onLongPress,
               statesController: _states,
               child: widget.child,
             ),

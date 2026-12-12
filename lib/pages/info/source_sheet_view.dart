@@ -206,6 +206,11 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
                   child: Material(
                     type: MaterialType.transparency,
                     child: InkWell(
+                      autofocus: isTvOS &&
+                          GStorage.getSetting(
+                              SettingsKeys.tvSourceStartAtFirst) &&
+                          widget.groups.isNotEmpty &&
+                          identical(widget.groups.first, group),
                       borderRadius: BorderRadius.circular(16),
                       onTap: toggle,
                       child: ConstrainedBox(
@@ -398,6 +403,12 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
           widget.groups.isNotEmpty &&
           identical(widget.groups.first, group),
       onTap: () => widget.onPlay(group.name, result),
+      onLongPress: isTvOS
+          ? () {
+              tvPreferPlayerPicker = true;
+              widget.onPlay(group.name, result);
+            }
+          : null,
       child: Semantics(
         button: true,
         label: '播放 ${result.name}，来源 ${group.name}',

@@ -62,7 +62,47 @@ final tvosExternalPlayers = <TvosExternalPlayer>[
     buildUrl: (mediaUrl, title) =>
         Uri.parse('open-vidhub://x-callback-url/open?url=${_encode(mediaUrl)}'),
   ),
+  TvosExternalPlayer(
+    id: 'senplayer',
+    name: 'SenPlayer',
+    scheme: 'senplayer',
+    buildUrl: (mediaUrl, title) =>
+        Uri.parse('senplayer://x-callback-url/play?url=${_encode(mediaUrl)}'),
+  ),
+  TvosExternalPlayer(
+    id: 'nplayer',
+    name: 'nPlayer',
+    scheme: 'nplayer-http',
+    buildUrl: (mediaUrl, title) =>
+        Uri.parse('nplayer-${mediaUrl.replaceFirst('://', '://')}'),
+  ),
+  TvosExternalPlayer(
+    id: 'outplayer',
+    name: 'OutPlayer',
+    scheme: 'outplayer',
+    buildUrl: (mediaUrl, title) =>
+        Uri.parse('outplayer://x-callback-url/play?url=${_encode(mediaUrl)}'),
+  ),
+  TvosExternalPlayer(
+    id: 'fileball',
+    name: 'Fileball',
+    scheme: 'fileball',
+    buildUrl: (mediaUrl, title) =>
+        Uri.parse('fileball://x-callback-url/play?url=${_encode(mediaUrl)}'),
+  ),
+  TvosExternalPlayer(
+    id: 'hamhub',
+    name: 'HamHub',
+    scheme: 'hamhub',
+    buildUrl: (mediaUrl, title) =>
+        Uri.parse('hamhub://x-callback-url/play?url=${_encode(mediaUrl)}'),
+  ),
 ];
+
+/// Set by a long press on the play button / source result: the next
+/// resolved episode shows the player picker instead of playing
+/// straight away in the internal player.
+bool tvPreferPlayerPicker = false;
 
 Future<List<TvosExternalPlayer>> installedTvosExternalPlayers() async {
   final installed = <TvosExternalPlayer>[];
@@ -79,8 +119,14 @@ Future<List<TvosExternalPlayer>> installedTvosExternalPlayers() async {
 /// without showing anything.
 Future<bool> offerTvosExternalPlayback(String mediaUrl, {String? title}) async {
   if (!mediaUrl.startsWith('http')) return false;
+  final picker = tvPreferPlayerPicker;
+  tvPreferPlayerPicker = false;
+  if (!picker) {
+    // Single press: play straight away in the native AVPlayer
+    // (media_kit/libmpv has no tvOS build, so it can never play).
+    return KazumiTvosWebView.playNative(mediaUrl, title: title);
+  }
   final installed = await installedTvosExternalPlayers();
-  if (installed.isEmpty) return false;
 
   final choice = await KazumiDialog.show<String>(
     builder: (context) => AlertDialog(
@@ -93,7 +139,7 @@ Future<bool> offerTvosExternalPlayback(String mediaUrl, {String? title}) async {
         TextButton(
           autofocus: true,
           onPressed: () => Navigator.of(context).pop('internal'),
-          child: const Text('Kazumi 內置'),
+          child: const Text('Kazumi 內置 (AVPlayer)'),
         ),
         for (final player in installed)
           TextButton(
@@ -103,7 +149,10 @@ Future<bool> offerTvosExternalPlayback(String mediaUrl, {String? title}) async {
       ],
     ),
   );
-  if (choice == null || choice == 'internal') return false;
+  if (choice == null) return true;
+  if (choice == 'internal') {
+    return KazumiTvosWebView.playNative(mediaUrl, title: title);
+  }
 
   final player = installed.firstWhere((p) => p.id == choice);
   final launched = await player.launch(mediaUrl, title: title);

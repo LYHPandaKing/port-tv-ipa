@@ -42,7 +42,7 @@ jobs:
         run: |
           PLIST=tvos/Runner/Info.plist
           /usr/libexec/PlistBuddy -c 'Add :LSApplicationQueriesSchemes array' "$PLIST" || true
-          for scheme in infuse vlc-x-callback open-vidhub; do
+          for scheme in infuse vlc-x-callback open-vidhub senplayer nplayer-http nplayer-https outplayer fileball hamhub; do
             /usr/libexec/PlistBuddy -c "Add :LSApplicationQueriesSchemes: string $scheme" "$PLIST"
           done
           /usr/libexec/PlistBuddy -c 'Print :LSApplicationQueriesSchemes' "$PLIST"

@@ -205,6 +205,39 @@ static NSString *const kKazumiIframeScript =
           app, openSel, url, @{}, nil);
       result(@YES);
     }
+  } else if ([call.method isEqualToString:@"playNative"]) {
+    // Internal playback via AVPlayer: media_kit/libmpv ships no
+    // tvOS build, so the Flutter player can never load anything.
+    NSString *urlString = call.arguments[@"url"];
+    NSURL *url = urlString ? [NSURL URLWithString:urlString] : nil;
+    Class playerClass = NSClassFromString(@"AVPlayer");
+    Class vcClass = NSClassFromString(@"AVPlayerViewController");
+    if (url == nil || playerClass == Nil || vcClass == Nil) {
+      result(@NO);
+      return;
+    }
+    id player = ((id (*)(id, SEL, id))objc_msgSend)(
+        playerClass, NSSelectorFromString(@"playerWithURL:"), url);
+    id vc = ((id (*)(id, SEL))objc_msgSend)(
+        ((id (*)(id, SEL))objc_msgSend)(vcClass,
+            NSSelectorFromString(@"alloc")),
+        NSSelectorFromString(@"init"));
+    KazumiSendObject(vc, @"setPlayer:", player);
+    id app = ((id (*)(id, SEL))objc_msgSend)(
+        NSClassFromString(@"UIApplication"),
+        NSSelectorFromString(@"sharedApplication"));
+    id window = KazumiSend(app, @"keyWindow");
+    id root = KazumiSend(window, @"rootViewController");
+    while (KazumiSend(root, @"presentedViewController") != nil) {
+      root = KazumiSend(root, @"presentedViewController");
+    }
+    if (root == nil) { result(@NO); return; }
+    SEL present = NSSelectorFromString(
+        @"presentViewController:animated:completion:");
+    ((void (*)(id, SEL, id, BOOL, id))objc_msgSend)(
+        root, present, vc, YES, nil);
+    KazumiSend(player, @"play");
+    result(@YES);
   } else if ([call.method isEqualToString:@"resolve"]) {
     [self resolveWithArguments:call.arguments result:result];
   } else {

@@ -161,7 +161,9 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
                             ...colorThemes.map(
                               (e) {
                                 final index = colorThemes.indexOf(e);
-                                return GestureDetector(
+                                return InkWell(
+                                  autofocus: index == 0,
+                                  borderRadius: BorderRadius.circular(16),
                                   onTap: () {
                                     index == 0
                                         ? resetTheme()

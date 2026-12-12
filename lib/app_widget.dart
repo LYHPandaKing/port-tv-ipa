@@ -302,11 +302,14 @@ class _AppWidgetState extends State<AppWidget>
           builder: (context, child) {
             if (!isTvOS || child == null) return child ?? const SizedBox();
             final media = MediaQuery.of(context);
+            final scale = GStorage.getSetting(SettingsKeys.tvUiScale);
             return MediaQuery(
-              // 10-foot UI: the phone-sized layout is too small on a TV.
+              // 10-foot UI: scale the whole layout (not just text)
+              // by reporting a smaller logical size and zooming.
               data: media.copyWith(
-                textScaler: TextScaler.linear(
-                  GStorage.getSetting(SettingsKeys.tvUiScale)),
+                size: Size(media.size.width / scale,
+                    media.size.height / scale),
+                textScaler: const TextScaler.linear(1.0),
               ),
               child: Shortcuts(
                 shortcuts: const {
@@ -323,7 +326,13 @@ class _AppWidgetState extends State<AppWidget>
                   SingleActivator(LogicalKeyboardKey.select):
                       ActivateIntent(),
                 },
-                child: FocusTraversalGroup(child: child),
+                child: FocusTraversalGroup(
+                  child: Transform.scale(
+                    scale: scale,
+                    alignment: Alignment.topLeft,
+                    child: child,
+                  ),
+                ),
               ),
             );
           },
