@@ -28,6 +28,7 @@ import 'package:kazumi/services/plugin/rule_engine_models.dart'
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/utils/device.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:kazumi/services/player/tvos_external_players.dart';
 
 part 'source_alias_dialog.dart';
 part 'source_captcha_flow.dart';
