@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:kazumi/bean/dialog/dialog_helper.dart';
 import 'package:kazumi/services/logging/logger.dart';
@@ -128,9 +129,10 @@ Future<bool> offerTvosExternalPlayback(String mediaUrl, {String? title}) async {
   final choice = await KazumiDialog.show<String>(
     builder: (context) => AlertDialog(
       title: const Text('選擇播放器'),
-      content: const Text(
+      content: Text(
         '用 Kazumi 內置播放器可以睇彈幕；'
-        '跳去外部播放器就冇彈幕，部分需要 Referer 嘅來源亦可能播唔到。',
+        '跳去外部播放器就冇彈幕，部分需要 Referer 嘅來源亦可能播唔到。\n\n'
+        '串流地址：$mediaUrl',
       ),
       actions: [
         TextButton(

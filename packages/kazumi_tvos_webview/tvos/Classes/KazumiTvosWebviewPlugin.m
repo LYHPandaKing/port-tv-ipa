@@ -210,6 +210,10 @@ static NSString *const kKazumiIframeScript =
     // tvOS build, so the Flutter player can never load anything.
     NSString *urlString = call.arguments[@"url"];
     NSURL *url = urlString ? [NSURL URLWithString:urlString] : nil;
+    dlopen("/System/Library/Frameworks/AVFoundation.framework/AVFoundation",
+           RTLD_NOW | RTLD_GLOBAL);
+    dlopen("/System/Library/Frameworks/AVKit.framework/AVKit",
+           RTLD_NOW | RTLD_GLOBAL);
     Class playerClass = NSClassFromString(@"AVPlayer");
     Class vcClass = NSClassFromString(@"AVPlayerViewController");
     if (url == nil || playerClass == Nil || vcClass == Nil) {
