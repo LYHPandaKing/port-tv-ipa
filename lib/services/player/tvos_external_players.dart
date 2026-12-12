@@ -65,35 +65,35 @@ final tvosExternalPlayers = <TvosExternalPlayer>[
   TvosExternalPlayer(
     id: 'senplayer',
     name: 'SenPlayer',
-    scheme: 'senplayer',
+    probeScheme: 'senplayer',
     buildUrl: (mediaUrl, title) =>
         Uri.parse('senplayer://x-callback-url/play?url=${_encode(mediaUrl)}'),
   ),
   TvosExternalPlayer(
     id: 'nplayer',
     name: 'nPlayer',
-    scheme: 'nplayer-http',
+    probeScheme: 'nplayer-http',
     buildUrl: (mediaUrl, title) =>
         Uri.parse('nplayer-${mediaUrl.replaceFirst('://', '://')}'),
   ),
   TvosExternalPlayer(
     id: 'outplayer',
     name: 'OutPlayer',
-    scheme: 'outplayer',
+    probeScheme: 'outplayer',
     buildUrl: (mediaUrl, title) =>
         Uri.parse('outplayer://x-callback-url/play?url=${_encode(mediaUrl)}'),
   ),
   TvosExternalPlayer(
     id: 'fileball',
     name: 'Fileball',
-    scheme: 'fileball',
+    probeScheme: 'fileball',
     buildUrl: (mediaUrl, title) =>
         Uri.parse('fileball://x-callback-url/play?url=${_encode(mediaUrl)}'),
   ),
   TvosExternalPlayer(
     id: 'hamhub',
     name: 'HamHub',
-    scheme: 'hamhub',
+    probeScheme: 'hamhub',
     buildUrl: (mediaUrl, title) =>
         Uri.parse('hamhub://x-callback-url/play?url=${_encode(mediaUrl)}'),
   ),
