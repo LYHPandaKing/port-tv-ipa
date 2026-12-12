@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/bean/widget/split_list_row.dart';
+import 'package:kazumi/utils/device.dart';
 
 enum _TileKind { plain, toggle, radio }
 
@@ -284,16 +285,63 @@ class SettingsSliderTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: divisions,
-            showValueIndicator: ShowValueIndicator.never,
-            padding: EdgeInsets.zero,
-            onChanged: onChanged,
-          ),
+          if (isTvOS)
+            // Remote: the row is one button; press to open the
+            // adjustment dialog so passing over it with up/down
+            // never changes the value by accident.
+            FilledButton.tonal(
+              onPressed: () => _showTvSliderDialog(context),
+              child: Text('调整（当前 $valueLabel）'),
+            )
+          else
+            Slider(
+              value: value,
+              min: min,
+              max: max,
+              divisions: divisions,
+              showValueIndicator: ShowValueIndicator.never,
+              padding: EdgeInsets.zero,
+              onChanged: onChanged,
+            ),
         ],
+      ),
+    );
+  }
+}
+
+extension on SettingsSliderTile {
+  void _showTvSliderDialog(BuildContext context) {
+    var current = value;
+    showDialog<void>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: title,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(current.toStringAsFixed(2)),
+              Slider(
+                autofocus: true,
+                value: current,
+                min: min,
+                max: max,
+                divisions: divisions,
+                onChanged: (v) {
+                  setState(() => current = v);
+                  onChanged(v);
+                },
+              ),
+              const Text('左右调整，按返回完成'),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('完成'),
+            ),
+          ],
+        ),
       ),
     );
   }

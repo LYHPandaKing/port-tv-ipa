@@ -271,13 +271,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                 LogicalKeyboardKey.arrowLeft): () {
                               final focused =
                                   FocusManager.instance.primaryFocus;
-                              final rect = focused?.rect;
-                              if (rect != null && rect.left < 640) {
+                              final moved = focused?.focusInDirection(
+                                      TraversalDirection.left) ??
+                                  false;
+                              if (!moved) {
                                 _railNode(_selectedCategoryPath)
                                     .requestFocus();
-                              } else {
-                                focused?.focusInDirection(
-                                    TraversalDirection.left);
                               }
                             },
                         },

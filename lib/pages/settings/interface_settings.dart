@@ -86,27 +86,20 @@ class _InterfaceSettingsPageState extends State<InterfaceSettingsPage> {
           ]),
           if (isTvOS)
             SettingsSection(title: const Text('电视界面'), tiles: [
-              SettingsTile(
+              SettingsSliderTile(
                 leading: Icons.format_size_rounded,
                 title: const Text('UI 缩放'),
-                description: Text(
-                    '当前 ${GStorage.getSetting(SettingsKeys.tvUiScale).toStringAsFixed(2)} 倍，调整后即时生效'),
-                trailing: SizedBox(
-                  width: 320,
-                  child: Slider(
-                    value: GStorage.getSetting(SettingsKeys.tvUiScale),
-                    min: 1.0,
-                    max: 2.0,
-                    divisions: 20,
-                    label: GStorage.getSetting(SettingsKeys.tvUiScale)
-                        .toStringAsFixed(2),
-                    onChanged: (value) async {
-                      await GStorage.putSetting(
-                          SettingsKeys.tvUiScale, value);
-                      if (mounted) setState(() {});
-                    },
-                  ),
-                ),
+                description: const Text('调整后即时生效'),
+                value: GStorage.getSetting(SettingsKeys.tvUiScale),
+                valueLabel:
+                    '${GStorage.getSetting(SettingsKeys.tvUiScale).toStringAsFixed(2)} 倍',
+                min: 1.0,
+                max: 2.0,
+                divisions: 20,
+                onChanged: (value) async {
+                  await GStorage.putSetting(SettingsKeys.tvUiScale, value);
+                  if (mounted) setState(() {});
+                },
               ),
               SettingsTile.switchTile(
                 leading: Icons.web_rounded,
