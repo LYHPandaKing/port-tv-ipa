@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import 'package:kazumi/bean/appbar/sys_app_bar.dart';
@@ -7,6 +8,7 @@ import 'package:kazumi/bean/settings/settings_list.dart';
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/pages/settings/player_settings.dart';
 import 'package:kazumi/utils/constants.dart';
+import 'package:kazumi/utils/device.dart';
 
 class _SettingsCategory {
   const _SettingsCategory({
@@ -166,6 +168,9 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   final _outletKey = GlobalKey<RouterOutletState>();
   Object? _categoryNavigation;
+  final _railFocusNodes = <String, FocusNode>{};
+  FocusNode _railNode(String path) =>
+      _railFocusNodes.putIfAbsent(path, FocusNode.new);
   late String _location = _normalizePath(widget.location);
 
   String get _selectedCategoryPath => _categoryPath(_location);
@@ -245,6 +250,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       wide: true,
                       selectedPath: _selectedCategoryPath,
                       onSelect: _replaceCategory,
+                      focusNodeFor: _railNode,
                     ),
                   ),
                 ),
@@ -258,11 +264,30 @@ class _SettingsPageState extends State<SettingsPage> {
                         _pushCategory(notification.path);
                         return true;
                       },
-                      child: Theme(
-                        data: Theme.of(context).copyWith(
-                          pageTransitionsTheme: settingsPageTransitionsTheme,
+                      child: CallbackShortcuts(
+                        bindings: {
+                          if (isTvOS)
+                            const SingleActivator(
+                                LogicalKeyboardKey.arrowLeft): () {
+                              final focused =
+                                  FocusManager.instance.primaryFocus;
+                              final rect = focused?.rect;
+                              if (rect != null && rect.left < 640) {
+                                _railNode(_selectedCategoryPath)
+                                    .requestFocus();
+                              } else {
+                                focused?.focusInDirection(
+                                    TraversalDirection.left);
+                              }
+                            },
+                        },
+                        child: Theme(
+                          data: Theme.of(context).copyWith(
+                            pageTransitionsTheme:
+                                settingsPageTransitionsTheme,
+                          ),
+                          child: RouterOutlet(key: _outletKey),
                         ),
-                        child: RouterOutlet(key: _outletKey),
                       ),
                     ),
                   ),
@@ -304,11 +329,13 @@ class _SettingsMenu extends StatelessWidget {
     required this.wide,
     this.selectedPath,
     required this.onSelect,
+    this.focusNodeFor,
   });
 
   final bool wide;
   final String? selectedPath;
   final ValueChanged<String> onSelect;
+  final FocusNode Function(String path)? focusNodeFor;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +357,7 @@ class _SettingsMenu extends StatelessWidget {
                   category: category,
                   selected: selectedPath == category.path,
                   onTap: () => onSelect(category.path),
+                  focusNode: focusNodeFor?.call(category.path),
                 ),
             ] else
               Padding(
@@ -358,11 +386,13 @@ class _RailDestination extends StatelessWidget {
     required this.category,
     required this.selected,
     required this.onTap,
+    this.focusNode,
   });
 
   final _SettingsCategory category;
   final bool selected;
   final VoidCallback onTap;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -378,6 +408,7 @@ class _RailDestination extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
+          focusNode: focusNode,
           onTap: onTap,
           child: SizedBox(
             height: 56,

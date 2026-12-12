@@ -121,6 +121,22 @@ class _InterfaceSettingsPageState extends State<InterfaceSettingsPage> {
                   if (mounted) setState(() {});
                 },
               ),
+              SettingsTile.switchTile(
+                leading: Icons.playlist_play_rounded,
+                title: const Text('播放来源从第一个开始'),
+                description: const Text(
+                    '关闭时跳到上次打开的来源，开启时每次从第一个来源开始'),
+                initialValue:
+                    GStorage.getSetting(SettingsKeys.tvSourceStartAtFirst),
+                onToggle: (value) async {
+                  await GStorage.putSetting(
+                      SettingsKeys.tvSourceStartAtFirst,
+                      value ??
+                          !GStorage.getSetting(
+                              SettingsKeys.tvSourceStartAtFirst));
+                  if (mounted) setState(() {});
+                },
+              ),
             ]),
           SettingsSection(title: Text('展示信息'), tiles: [
             SettingsDropdownTile<CollectLayout>(

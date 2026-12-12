@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kazumi/bean/dialog/dialog_helper.dart';
 import 'package:kazumi/services/logging/logger.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:kazumi_tvos_webview/kazumi_tvos_webview.dart';
 
 /// An external player app on Apple TV that accepts a stream URL
 /// through its public URL scheme.
@@ -27,12 +27,10 @@ class TvosExternalPlayer {
   final Uri Function(String mediaUrl, String? title) buildUrl;
 
   Future<bool> get isInstalled =>
-      canLaunchUrl(Uri(scheme: probeScheme, host: 'x-callback-url'));
+      KazumiTvosWebView.canOpenUrl('$probeScheme://x-callback-url');
 
-  Future<bool> launch(String mediaUrl, {String? title}) => launchUrl(
-    buildUrl(mediaUrl, title),
-    mode: LaunchMode.externalApplication,
-  );
+  Future<bool> launch(String mediaUrl, {String? title}) =>
+      KazumiTvosWebView.openUrl(buildUrl(mediaUrl, title).toString());
 }
 
 String _encode(String value) => Uri.encodeComponent(value);

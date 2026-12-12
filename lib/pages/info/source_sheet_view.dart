@@ -392,6 +392,11 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
     return SplitListRow(
       first: index == 0,
       last: group.results.length == 1,
+      autofocus: isTvOS &&
+          GStorage.getSetting(SettingsKeys.tvSourceStartAtFirst) &&
+          index == 0 &&
+          widget.groups.isNotEmpty &&
+          identical(widget.groups.first, group),
       onTap: () => widget.onPlay(group.name, result),
       child: Semantics(
         button: true,

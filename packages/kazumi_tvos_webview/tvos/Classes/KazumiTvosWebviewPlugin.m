@@ -185,6 +185,26 @@ static NSString *const kKazumiIframeScript =
                   result:(FlutterResult)result {
   if ([call.method isEqualToString:@"isAvailable"]) {
     result(@(KazumiEnsureWebKitLoaded()));
+  } else if ([call.method isEqualToString:@"canOpenUrl"] ||
+             [call.method isEqualToString:@"openUrl"]) {
+    NSString *urlString = call.arguments[@"url"];
+    NSURL *url = urlString ? [NSURL URLWithString:urlString] : nil;
+    id app = ((id (*)(id, SEL))objc_msgSend)(
+        NSClassFromString(@"UIApplication"),
+        NSSelectorFromString(@"sharedApplication"));
+    if (url == nil || app == nil) { result(@NO); return; }
+    if ([call.method isEqualToString:@"canOpenUrl"]) {
+      BOOL can = ((BOOL (*)(id, SEL, id))objc_msgSend)(
+          app, NSSelectorFromString(@"canOpenURL:"), url);
+      result(@(can));
+    } else {
+      // url_launcher_tvos cannot open other apps reliably; use
+      // UIApplication directly for external-player handoff.
+      SEL openSel = NSSelectorFromString(@"openURL:options:completionHandler:");
+      ((void (*)(id, SEL, id, id, id))objc_msgSend)(
+          app, openSel, url, @{}, nil);
+      result(@YES);
+    }
   } else if ([call.method isEqualToString:@"resolve"]) {
     [self resolveWithArguments:call.arguments result:result];
   } else {

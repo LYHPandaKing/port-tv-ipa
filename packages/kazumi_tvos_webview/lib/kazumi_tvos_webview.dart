@@ -29,6 +29,29 @@ class KazumiTvosWebView {
 
   static const _channel = MethodChannel('kazumi_tvos_webview');
 
+  static Future<bool> canOpenUrl(String url) async {
+    try {
+      return await _channel
+              .invokeMethod<bool>('canOpenUrl', {'url': url}) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> openUrl(String url) async {
+    try {
+      return await _channel.invokeMethod<bool>('openUrl', {'url': url}) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   static Future<bool> isAvailable() async {
     try {
       return await _channel.invokeMethod<bool>('isAvailable') ?? false;
