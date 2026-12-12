@@ -75,14 +75,9 @@ class WebViewVideoSourceService implements IVideoSourceService {
     try {
       request.throwIfNotCurrent(_activeRequest);
       didStartLoad = true;
-      await _webview!.loadUrl(
-        episodeUrl,
-        useLegacyParser,
-        offset: offset,
-      );
-
-      request.throwIfNotCurrent(_activeRequest);
-
+      // Subscribe before loading: the tvOS resolver can emit the
+      // result during loadUrl itself, and a broadcast event with no
+      // listener yet would be lost (observed as a 15s timeout).
       final parserFuture = _webview!.onVideoURLParser.first.timeout(
         timeout,
         onTimeout: () {
@@ -93,6 +88,12 @@ class WebViewVideoSourceService implements IVideoSourceService {
       final cancelFuture = request.cancelled.then<VideoParserEvent>((_) {
         throw const VideoSourceCancelledException();
       });
+      await _webview!.loadUrl(
+        episodeUrl,
+        useLegacyParser,
+        offset: offset,
+      );
+      request.throwIfNotCurrent(_activeRequest);
       final event = await Future.any([parserFuture, cancelFuture]);
 
       request.throwIfNotCurrent(_activeRequest);

@@ -25,6 +25,7 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
   /// The shell sits at the bottom of the root stack and stays mounted while
   /// other pages cover it, so it publishes that state for its subtree.
   bool _isCovered = false;
+  final _railFocusNodes = List.generate(5, (_) => FocusNode());
 
   @override
   void didUpdateWidget(covariant ScaffoldMenu oldWidget) {
@@ -218,7 +219,29 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
                 onDestinationSelected: _selectDestination,
               ),
             ),
-          Expanded(child: _outlet(context, borderRadius: borderRadius)),
+          Expanded(
+            child: isTvOS
+                ? CallbackShortcuts(
+                    bindings: {
+                      const SingleActivator(LogicalKeyboardKey.arrowLeft):
+                          () {
+                        // Directional traversal never crosses from the
+                        // content grid into the rail in flutter-tvos;
+                        // at the left edge, jump explicitly.
+                        final focused = FocusManager.instance.primaryFocus;
+                        final rect = focused?.rect;
+                        final inRail = _railFocusNodes.contains(focused);
+                        if (!inRail && rect != null && rect.left < 320) {
+                          _railFocusNodes[selectedIndex + 1].requestFocus();
+                        } else {
+                          focused?.focusInDirection(TraversalDirection.left);
+                        }
+                      },
+                    },
+                    child: _outlet(context, borderRadius: borderRadius),
+                  )
+                : _outlet(context, borderRadius: borderRadius),
+          ),
         ],
       ),
     );
@@ -244,6 +267,7 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
               child: FilledButton.tonalIcon(
+                focusNode: _railFocusNodes[i],
                 onPressed: items[i].$3,
                 icon: Icon(items[i].$1),
                 label: Text(items[i].$2),

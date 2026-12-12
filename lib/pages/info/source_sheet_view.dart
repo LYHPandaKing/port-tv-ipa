@@ -350,9 +350,14 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
     );
   }
 
-  Widget _buildSourceMenu(_SourceSearchGroup group) => TooltipVisibility(
-        visible: false,
-        child: KazumiMenuButton(
+  Widget _buildSourceMenu(_SourceSearchGroup group) => Focus(
+        // On tvOS the ... button must not steal directional focus
+        // from the source rows; it stays tappable elsewhere.
+        canRequestFocus: !isTvOS,
+        descendantsAreFocusable: !isTvOS,
+        child: TooltipVisibility(
+          visible: false,
+          child: KazumiMenuButton(
           animated: true,
           builder: (context, toggle) => IconButton(
             tooltip: '${group.name} 的更多操作',
@@ -377,6 +382,7 @@ class _SourceSheetViewState extends State<_SourceSheetView> {
               onPressed: () => widget.onOpenBrowser(group.name),
             ),
           ],
+          ),
         ),
       );
 
