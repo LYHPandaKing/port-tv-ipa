@@ -108,6 +108,19 @@ class _InterfaceSettingsPageState extends State<InterfaceSettingsPage> {
                   ),
                 ),
               ),
+              SettingsTile.switchTile(
+                leading: Icons.web_rounded,
+                title: const Text('原生 WebKit 嗅探'),
+                description: const Text(
+                    'HTTP 解析失败时用系统私有 WebKit 嗅探。部分页面可能闪退，默认关闭'),
+                initialValue:
+                    GStorage.getSetting(SettingsKeys.tvUseNativeWebView),
+                onToggle: (value) async {
+                  await GStorage.putSetting(SettingsKeys.tvUseNativeWebView,
+                      value ?? !GStorage.getSetting(SettingsKeys.tvUseNativeWebView));
+                  if (mounted) setState(() {});
+                },
+              ),
             ]),
           SettingsSection(title: Text('展示信息'), tiles: [
             SettingsDropdownTile<CollectLayout>(

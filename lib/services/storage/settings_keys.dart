@@ -292,6 +292,11 @@ class SettingsKeys {
     '',
     group: SettingGroup.proxy,
   );
+  static const tvUseNativeWebView = SettingKey<bool>(
+    'tvUseNativeWebView',
+    false,
+    group: SettingGroup.proxy,
+  );
   static const tvRulesOrdered = SettingKey<bool>(
     'tvRulesOrdered',
     false,
@@ -649,6 +654,7 @@ class SettingsKeys {
     autoUpdateRules,
     tvUiScale,
     tvRulesOrdered,
+    tvUseNativeWebView,
     enableSystemProxy,
     defaultStartupPage,
     webDavEnable,

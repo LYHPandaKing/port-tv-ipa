@@ -72,6 +72,20 @@ class TvosHttpVideoResolver {
     if (direct != null && _isMediaPath(Uri.parse(direct).path)) {
       return direct;
     }
+    // Player wrapper pages (e.g. giriGiriLove's atom.php?url=<m3u8>)
+    // carry the stream in a query parameter; no fetch needed.
+    final pageUri = Uri.tryParse(pageUrl);
+    if (pageUri != null) {
+      for (final value in pageUri.queryParameters.values) {
+        final candidate = _mediaUrlFromString(value);
+        if (candidate != null &&
+            _isMediaPath(Uri.parse(candidate).path) &&
+            !_isBlocked(candidate)) {
+          _log('tvOS resolver: media URL from page query: $candidate');
+          return candidate;
+        }
+      }
+    }
     final deadline = DateTime.now().add(timeout);
     final queue = <({Uri uri, String? referer, int depth})>[
       (uri: Uri.parse(pageUrl), referer: null, depth: 0),

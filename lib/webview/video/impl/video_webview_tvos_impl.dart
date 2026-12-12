@@ -1,3 +1,4 @@
+import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/utils/http_headers.dart';
 import 'package:kazumi/utils/media.dart';
 import 'package:kazumi/webview/video/impl/tvos_http_video_resolver.dart';
@@ -58,6 +59,18 @@ class VideoWebviewTvosImpl extends VideoWebviewController<Object> {
       return;
     }
 
+    if (!GStorage.getSetting(SettingsKeys.tvUseNativeWebView)) {
+      // The private WebKit currently crashes the process on some
+      // pages; keep it opt-in (Settings > 界面 > 电视界面) until the
+      // crash is understood. HTTP-only failure shows an error
+      // instead of exiting to the home screen.
+      videoLoadingEventController.add(false);
+      logEventController.add(
+        'tvOS resolver: HTTP found nothing and native WebKit '
+        'sniffing is disabled in settings.',
+      );
+      return;
+    }
     logEventController.add(
       'tvOS resolver: HTTP found nothing, trying native WebKit sniffing',
     );

@@ -6,6 +6,7 @@ import 'package:kazumi/bean/widget/embedded_native_control_area.dart';
 import 'package:kazumi/navigation.dart';
 import 'package:kazumi/pages/menu/route_visibility.dart';
 import 'package:kazumi/pages/router.dart';
+import 'package:kazumi/utils/device.dart';
 
 class ScaffoldMenu extends StatefulWidget {
   const ScaffoldMenu({super.key, required this.location});
@@ -177,8 +178,11 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
       backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
       body: Row(
         children: [
-          EmbeddedNativeControlArea(
-            child: NavigationRail(
+          if (isTvOS)
+            _tvRail(context, selectedIndex)
+          else
+            EmbeddedNativeControlArea(
+              child: NavigationRail(
               backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
               groupAlignment: 1,
               leading: FloatingActionButton(
@@ -210,11 +214,47 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
                   label: Text('我的'),
                 ),
               ],
-              selectedIndex: selectedIndex,
-              onDestinationSelected: _selectDestination,
+                selectedIndex: selectedIndex,
+                onDestinationSelected: _selectDestination,
+              ),
             ),
-          ),
           Expanded(child: _outlet(context, borderRadius: borderRadius)),
+        ],
+      ),
+    );
+  }
+
+  /// NavigationRail destinations are not reachable with the Siri
+  /// Remote in flutter-tvos, so tvOS gets plain focusable buttons.
+  Widget _tvRail(BuildContext context, int selectedIndex) {
+    final items = <(IconData, String, VoidCallback)>[
+      (Icons.search, '搜索', () => context.pushNamed('/search/')),
+      (Icons.home, '推荐', () => _selectDestination(0)),
+      (Icons.timeline, '时间表', () => _selectDestination(1)),
+      (Icons.favorite, '追番', () => _selectDestination(2)),
+      (Icons.settings, '我的', () => _selectDestination(3)),
+    ];
+    return Container(
+      width: 150,
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+              child: FilledButton.tonalIcon(
+                onPressed: items[i].$3,
+                icon: Icon(items[i].$1),
+                label: Text(items[i].$2),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(130, 52),
+                  backgroundColor: i - 1 == selectedIndex
+                      ? Theme.of(context).colorScheme.primaryContainer
+                      : null,
+                ),
+              ),
+            ),
         ],
       ),
     );
