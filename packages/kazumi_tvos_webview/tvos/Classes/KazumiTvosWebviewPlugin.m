@@ -247,15 +247,26 @@ static NSString *const kKazumiIframeScript =
 
   id configuration =
       ((id (*)(id, SEL))objc_msgSend)((id)configurationClass, @selector(new));
+  // Sniffing only: never let the page actually play media in the
+  // hidden WebView. Autoplaying video in the private tvOS WebKit
+  // crashes the process; requiring a user action prevents that
+  // while fetch/XHR/<video> sniffing still works.
   SEL inlineSelector = NSSelectorFromString(@"setAllowsInlineMediaPlayback:");
   if ([configuration respondsToSelector:inlineSelector]) {
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(configuration, inlineSelector, YES);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(configuration, inlineSelector, NO);
   }
   SEL mediaActionSelector =
       NSSelectorFromString(@"setMediaTypesRequiringUserActionForPlayback:");
   if ([configuration respondsToSelector:mediaActionSelector]) {
+    // WKAudiovisualMediaTypeAll
     ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
-        configuration, mediaActionSelector, 0);
+        configuration, mediaActionSelector, 3);
+  }
+  SEL suppressSelector =
+      NSSelectorFromString(@"setSuppressesIncrementalRendering:");
+  if ([configuration respondsToSelector:suppressSelector]) {
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(
+        configuration, suppressSelector, YES);
   }
 
   id controller = KazumiSend(configuration, @"userContentController");

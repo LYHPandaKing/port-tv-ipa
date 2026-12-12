@@ -99,6 +99,39 @@ abstract class _PluginsController with Store {
   final validityTracker = PluginValidityTracker();
 
   static const _pluginsFileName = 'plugins.json';
+
+  /// The 18 rules the mobile app preloads, in its default order.
+  /// On tvOS they stay on top; every other bundled rule follows in
+  /// A-Z order.
+  static const tvPriorityRuleNames = [
+    'giriGiriLove',
+    'LMM',
+    'mutefun',
+    'AGE',
+    'TvTFun',
+    'moonci',
+    'mgnacg',
+    'dalvdm',
+    'xfdmnext',
+    'MXdm',
+    'aafun',
+    'akianime',
+    'ezdmw',
+    '7sefun',
+    'sorani',
+    'xfdmneo',
+    'DM84',
+    'baimao',
+  ];
+
+  static int tvRuleOrder(Plugin a, Plugin b) {
+    final ai = tvPriorityRuleNames.indexOf(a.name);
+    final bi = tvPriorityRuleNames.indexOf(b.name);
+    if (ai >= 0 && bi >= 0) return ai.compareTo(bi);
+    if (ai >= 0) return -1;
+    if (bi >= 0) return 1;
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
   File? _pluginsFile;
 
   Future<void> init() async {
@@ -119,6 +152,22 @@ abstract class _PluginsController with Store {
     }
     if (pluginList.isEmpty && isTvOS) {
       await _seedBundledRules();
+    }
+    if (isTvOS &&
+        pluginList.isNotEmpty &&
+        !GStorage.getSetting(SettingsKeys.tvRulesOrdered)) {
+      final sorted = [...pluginList]..sort(tvRuleOrder);
+      var changed = false;
+      for (var i = 0; i < sorted.length; i++) {
+        if (sorted[i].name != pluginList[i].name) changed = true;
+      }
+      if (changed) {
+        pluginList
+          ..clear()
+          ..addAll(sorted);
+        await _savePlugins();
+      }
+      await GStorage.putSetting(SettingsKeys.tvRulesOrdered, true);
     }
     if (GStorage.getSetting(SettingsKeys.autoUpdateRules)) {
       // Fire and forget: startup must not wait on the rules repo.

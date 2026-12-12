@@ -417,6 +417,7 @@ class _InfoPageState extends State<InfoPage>
                                   bangumiItem: infoController.bangumiItem,
                                   isLoading: showBangumiInfoSkeleton,
                                   showRating: showRating,
+                                  onPlay: isTvOS ? _startWatching : null,
                                 ),
                               ),
                             ),
@@ -466,7 +467,9 @@ class _InfoPageState extends State<InfoPage>
           );
         }),
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: isTvOS
+          ? null
+          : FloatingActionButton.extended(
         tooltip: '开始观看',
         onPressed: _startWatching,
         label: const Text('开始观看'),

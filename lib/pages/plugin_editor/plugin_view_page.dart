@@ -385,7 +385,7 @@ class _PluginViewPageState extends State<PluginViewPage> {
                       final updatable =
                           _controller.pluginUpdateStatus(plugin) ==
                               PluginUpdateAvailability.updatable;
-                      return RuleCard(
+                      final card = RuleCard(
                         key: ValueKey(plugin.name),
                         title: plugin.name,
                         subtitle: Uri.tryParse(plugin.baseUrl)?.host ??
@@ -445,6 +445,21 @@ class _PluginViewPageState extends State<PluginViewPage> {
                             ),
                         ]),
                       );
+                      // Small gap between the 18 preloaded rules and
+                      // the rest (A-Z) on tvOS.
+                      if (index == 17 && visible.length > 18) {
+                        return Column(
+                          key: ValueKey('rule-gap-${plugin.name}'),
+                          children: [
+                            card,
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Divider(),
+                            ),
+                          ],
+                        );
+                      }
+                      return card;
                     },
                   );
                 }),

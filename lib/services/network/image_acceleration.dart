@@ -1,14 +1,19 @@
 import 'package:kazumi/services/network/acceleration_mode.dart';
 import 'package:kazumi/services/storage/storage.dart';
+import 'package:kazumi/utils/device.dart';
 
 enum ImageAcceleration implements AccelerationMode {
   direct,
   ech,
   mirror;
 
-  static ImageAcceleration get current =>
-      values.asNameMap()[GStorage.getSetting(SettingsKeys.imageAcceleration)] ??
-      ech;
+  static ImageAcceleration get current {
+    final stored =
+        values.asNameMap()[GStorage.getSetting(SettingsKeys.imageAcceleration)];
+    // ech_http has no tvOS native library; covers would never load.
+    if (isTvOS && (stored == null || stored == ech)) return direct;
+    return stored ?? ech;
+  }
 
   @override
   String get label => switch (this) {

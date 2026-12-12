@@ -305,7 +305,8 @@ class _AppWidgetState extends State<AppWidget>
             return MediaQuery(
               // 10-foot UI: the phone-sized layout is too small on a TV.
               data: media.copyWith(
-                textScaler: const TextScaler.linear(1.45),
+                textScaler: TextScaler.linear(
+                  GStorage.getSetting(SettingsKeys.tvUiScale)),
               ),
               child: Shortcuts(
                 shortcuts: const {
@@ -322,10 +323,7 @@ class _AppWidgetState extends State<AppWidget>
                   SingleActivator(LogicalKeyboardKey.select):
                       ActivateIntent(),
                 },
-                child: FocusTraversalGroup(
-                  policy: ReadingOrderTraversalPolicy(),
-                  child: child,
-                ),
+                child: FocusTraversalGroup(child: child),
               ),
             );
           },

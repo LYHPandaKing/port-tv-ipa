@@ -14,11 +14,13 @@ class BangumiInfoCardV extends StatefulWidget {
     required this.bangumiItem,
     required this.isLoading,
     required this.showRating,
+    this.onPlay,
   });
 
   final BangumiItem bangumiItem;
   final bool isLoading;
   final bool showRating;
+  final VoidCallback? onPlay;
 
   @override
   State<BangumiInfoCardV> createState() => _BangumiInfoCardVState();
@@ -264,6 +266,19 @@ class _BangumiInfoCardVState extends State<BangumiInfoCardV> {
                             ),
                           ),
                         ),
+                        if (widget.onPlay != null) ...[
+                          SizedBox(
+                            width: 140,
+                            height: 40,
+                            child: FilledButton.icon(
+                              autofocus: true,
+                              onPressed: widget.onPlay,
+                              icon: const Icon(Icons.play_arrow_rounded),
+                              label: const Text('开始观看'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                        ],
                         SizedBox(
                           width: 120,
                           height: 40,

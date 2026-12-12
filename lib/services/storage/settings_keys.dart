@@ -292,6 +292,16 @@ class SettingsKeys {
     '',
     group: SettingGroup.proxy,
   );
+  static const tvRulesOrdered = SettingKey<bool>(
+    'tvRulesOrdered',
+    false,
+    group: SettingGroup.proxy,
+  );
+  static const tvUiScale = SettingKey<double>(
+    'tvUiScale',
+    1.45,
+    group: SettingGroup.proxy,
+  );
   static const autoUpdateRules = SettingKey<bool>(
     'autoUpdateRules',
     false,
@@ -637,6 +647,8 @@ class SettingsKeys {
     bangumiAcceleration,
     rulesMirror,
     autoUpdateRules,
+    tvUiScale,
+    tvRulesOrdered,
     enableSystemProxy,
     defaultStartupPage,
     webDavEnable,
